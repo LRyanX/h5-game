@@ -150,7 +150,7 @@ export function createScene(host, onAssets) {
     loadModel('rock', 'rock-largec.glb', 0xa0b4ad),
     loadModel('pine', 'tree-pinedefaulta.glb', 0x96cea1),
   ]).then(results => {
-    for (const result of results) if (result.status === 'rejected') console.warn('CC0 模型加载失败', result.reason);
+    for (const result of results) if (result.status === 'rejected') console.warn('Could not load a CC0 model', result.reason);
     for (const island of Object.values(islands)) addNature(island);
     onAssets(results.every(result => result.status === 'fulfilled'));
   });

@@ -1,56 +1,56 @@
 // Coordinates are x, elevation, z. A weir must be strictly below its inlet.
 export const levels = [
   {
-    name: '初露台', supply: 3,
-    hint: '拨动初露闸，把水送给低处的松苗。',
+    name: 'Dew Terrace', supply: 3,
+    hint: 'Turn the Dew Gate to send water down to the pine seedlings.',
     nodes: {
-      S: { name: '蓄水池', at: [-0.7, 5.6, -4.75], outlet: 'A' },
-      A: { name: '初露闸', at: [0, 4.05, -0.7], options: [
-        { label: '岩脊', to: ['D'] }, { label: '松苗', to: ['L'] },
+      S: { name: 'Reservoir', at: [-0.7, 5.6, -4.75], outlet: 'A' },
+      A: { name: 'Dew Gate', at: [0, 4.05, -0.7], options: [
+        { label: 'Ridge', to: ['D'] }, { label: 'Pine Bed', to: ['L'] },
       ] },
-      D: { name: '岩脊', at: [-2.25, 5.05, 2.55], drain: true },
-      L: { name: '松苗', at: [2.05, 1.95, 4.35], needs: 3 },
+      D: { name: 'Ridge', at: [-2.25, 5.05, 2.55], drain: true },
+      L: { name: 'Pine Bed', at: [2.05, 1.95, 4.35], needs: 3 },
     },
   },
   {
-    name: '双生阶', supply: 6,
-    hint: '两片苗圃各需 3 滴。点场景里的闸门调整水路。',
+    name: 'Twin Terraces', supply: 6,
+    hint: 'Each bed needs 3 drops. Tap a gate in the gorge to change its outlet.',
     nodes: {
-      S: { name: '蓄水池', at: [0.15, 6.2, -5.3], outlet: 'A' },
-      A: { name: '分水闸', at: [0.05, 5.05, -2.75], options: [
-        { label: '西渠', to: ['B'] }, { label: '均分', to: ['B', 'C'] }, { label: '东渠', to: ['C'] },
+      S: { name: 'Reservoir', at: [0.15, 6.2, -5.3], outlet: 'A' },
+      A: { name: 'Split Gate', at: [0.05, 5.05, -2.75], options: [
+        { label: 'West Run', to: ['B'] }, { label: 'Split Evenly', to: ['B', 'C'] }, { label: 'East Run', to: ['C'] },
       ] },
-      B: { name: '西闸', at: [-2.35, 3.55, 0.7], options: [
-        { label: '泄口', to: ['D'] }, { label: '岩松', to: ['L'] },
+      B: { name: 'West Gate', at: [-2.35, 3.55, 0.7], options: [
+        { label: 'Spillway', to: ['D'] }, { label: 'Rock Pine', to: ['L'] },
       ] },
-      C: { name: '东闸', at: [2.15, 4.25, 0.8], options: [
-        { label: '雾杉', to: ['R'] }, { label: '泄口', to: ['D'] },
+      C: { name: 'East Gate', at: [2.15, 4.25, 0.8], options: [
+        { label: 'Mist Fir', to: ['R'] }, { label: 'Spillway', to: ['D'] },
       ] },
-      D: { name: '泄口', at: [0, 2.85, 2.8], drain: true },
-      L: { name: '岩松', at: [-2.55, 1.7, 5], needs: 3 },
-      R: { name: '雾杉', at: [2.45, 1.9, 5.2], needs: 3 },
+      D: { name: 'Spillway', at: [0, 2.85, 2.8], drain: true },
+      L: { name: 'Rock Pine', at: [-2.55, 1.7, 5], needs: 3 },
+      R: { name: 'Mist Fir', at: [2.45, 1.9, 5.2], needs: 3 },
     },
   },
   {
-    name: '回声峡', supply: 8,
-    hint: '两片苗圃各需 3 滴。低渠会渗掉 1 滴，侧视可看清交错的水道。',
+    name: 'Echo Gorge', supply: 8,
+    hint: 'Each bed needs 3 drops. The Lower Run loses 1 drop. Use Side view to see the crossing.',
     nodes: {
-      S: { name: '蓄水池', at: [0, 7.1, -5.2], outlet: 'A' },
-      A: { name: '顶闸', at: [0, 6.35, -2.85], options: [
-        { label: '西渠', to: ['B'] }, { label: '均分', to: ['B', 'C'] }, { label: '东渠', to: ['C'] },
+      S: { name: 'Reservoir', at: [0, 7.1, -5.2], outlet: 'A' },
+      A: { name: 'Summit Gate', at: [0, 6.35, -2.85], options: [
+        { label: 'West Run', to: ['B'] }, { label: 'Split Evenly', to: ['B', 'C'] }, { label: 'East Run', to: ['C'] },
       ] },
-      B: { name: '西闸', at: [-2.1, 4.3, 0.1], options: [
-        { label: '高圃', to: ['L'] }, { label: '低渠', to: ['M'] },
+      B: { name: 'West Gate', at: [-2.1, 4.3, 0.1], options: [
+        { label: 'Upper Bed', to: ['L'] }, { label: 'Lower Run', to: ['M'] },
       ] },
-      C: { name: '东闸', at: [2.25, 5.7, 0.45], options: [
-        { label: '低圃', to: ['R'] }, { label: '高圃', to: ['L'] },
+      C: { name: 'East Gate', at: [2.25, 5.7, 0.45], options: [
+        { label: 'Lower Bed', to: ['R'] }, { label: 'Upper Bed', to: ['L'] },
       ] },
-      M: { name: '低渠', at: [0, 3.3, 2.75], loss: 1, options: [
-        { label: '泄口', to: ['D'] }, { label: '低圃', to: ['R'] },
+      M: { name: 'Lower Run', at: [0, 3.3, 2.75], loss: 1, options: [
+        { label: 'Spillway', to: ['D'] }, { label: 'Lower Bed', to: ['R'] },
       ] },
-      D: { name: '泄口', at: [-0.1, 2.5, 5.6], drain: true },
-      L: { name: '高圃', at: [-2.35, 4.9, 4.3], needs: 3 },
-      R: { name: '低圃', at: [2.45, 1.85, 5.55], needs: 3 },
+      D: { name: 'Spillway', at: [-0.1, 2.5, 5.6], drain: true },
+      L: { name: 'Upper Bed', at: [-2.35, 4.9, 4.3], needs: 3 },
+      R: { name: 'Lower Bed', at: [2.45, 1.85, 5.55], needs: 3 },
     },
   },
 ];

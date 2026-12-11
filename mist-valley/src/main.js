@@ -31,7 +31,7 @@ function remember() {
 
 function updateSoundButton() {
   $('sound').setAttribute('aria-pressed', soundOn);
-  $('sound').setAttribute('aria-label', soundOn ? '关闭声音' : '开启声音');
+  $('sound').setAttribute('aria-label', soundOn ? 'Mute sound' : 'Unmute sound');
 }
 
 let view;
@@ -40,7 +40,7 @@ try {
     if (loaded) $('viewport').dataset.assets = 'ready';
   });
 } catch (error) {
-  $('feedback').textContent = '无法开启 3D 场景。请在支持 WebGL 2 的浏览器中重开。';
+  $('feedback').textContent = 'The 3D scene could not start. Reopen the game in a browser with WebGL 2.';
   $('feedback').hidden = false;
   $('release').disabled = true;
   throw error;
@@ -67,7 +67,7 @@ function begin(stage, restoreEnding = false) {
   $('ending').hidden = true;
   game.classList.remove('finished');
   $('feedback').hidden = true;
-  $('angle').innerHTML = '侧视 <span aria-hidden="true">↗</span>';
+  $('angle').innerHTML = 'Side view <span aria-hidden="true">↗</span>';
   render();
   if (restoreEnding) {
     for (const [id, node] of Object.entries(level.nodes)) if (node.needs) feedGarden(id, node.needs);
@@ -121,7 +121,7 @@ function focusGate(id) {
 function prepareRetry() {
   if (mode !== 'failed') return;
   mode = 'planning';
-  $('release').innerHTML = '开闸放水 <span aria-hidden="true">↓</span>';
+  $('release').innerHTML = 'Release water <span aria-hidden="true">↓</span>';
   $('water').textContent = level.supply;
   $('feedback').hidden = true;
   view.clearWater();
@@ -151,9 +151,9 @@ function renderGates() {
 
 function render() {
   const node = level.nodes[selected];
-  $('panel-label').textContent = mode === 'passed' ? '水道已恢复' : node.loss ? '渗水闸门' : '闸门';
-  $('panel-title').textContent = mode === 'passed' ? level.name + ' · 已灌溉' : node.name;
-  $('instruction').textContent = mode === 'passed' ? '苗圃亮起，前往下一段峡谷。' : level.hint;
+  $('panel-label').textContent = mode === 'passed' ? 'Waterway restored' : node.loss ? 'Leaking gate' : 'Gate';
+  $('panel-title').textContent = mode === 'passed' ? level.name : node.name;
+  $('instruction').textContent = mode === 'passed' ? 'The beds are watered. Continue to the next terrace.' : level.hint;
   $('options').replaceChildren(...node.options.map((option, i) => {
     const button = document.createElement('button');
     button.className = 'option';
@@ -163,7 +163,7 @@ function render() {
     const drops = option.to.map(id => slope(level, selected, id));
     const uphill = drops.some(drop => drop <= 0);
     if (uphill) button.classList.add('uphill');
-    detail.textContent = option.to.length > 1 ? '每侧一半' : `${drops[0] > 0 ? '↓ 落差' : '↑ 逆坡'} ${Math.abs(drops[0]).toFixed(1)} m`;
+    detail.textContent = option.to.length > 1 ? 'Half to each side' : `${drops[0] > 0 ? '↓ Drop' : '↑ Rise'} ${Math.abs(drops[0]).toFixed(1)} m`;
     button.append(detail);
     button.addEventListener('click', () => setDirection(i));
     return button;
@@ -174,10 +174,10 @@ function render() {
   });
   $('release').disabled = mode === 'running';
   $('release').innerHTML = ({
-    running: '水流通过峡谷 <span aria-hidden="true">↓</span>',
-    passed: '去下一段 <span aria-hidden="true">→</span>',
-    failed: '重新放水 <span aria-hidden="true">↓</span>',
-  }[mode] || '开闸放水 <span aria-hidden="true">↓</span>');
+    running: 'Water is flowing <span aria-hidden="true">↓</span>',
+    passed: 'Next terrace <span aria-hidden="true">→</span>',
+    failed: 'Release again <span aria-hidden="true">↓</span>',
+  }[mode] || 'Release water <span aria-hidden="true">↓</span>');
   $('reset').disabled = mode === 'running';
   renderGates();
 }
@@ -217,7 +217,7 @@ function updateWater(now) {
     if (!path.blocked || elapsed < path.end || simulation.triggered.has(path)) continue;
     simulation.triggered.add(path);
     simulation.rejected = path;
-    announce(`水退回了${level.nodes[path.from].name}，${level.nodes[path.to].name}的入口更高。`, 'warning');
+    announce(`Water backed up at ${level.nodes[path.from].name}. ${level.nodes[path.to].name} is uphill.`, 'warning');
     sound.cue('block');
   }
   for (const event of simulation.events) {
@@ -229,7 +229,7 @@ function updateWater(now) {
       sound.cue(event.amount >= node.needs ? 'grow' : 'select');
     } else if (node.drain || node.loss) {
       simulation.loss = true;
-      announce(node.loss ? '低渠的岩缝吸走了 1 滴。' : `${event.amount} 滴水从泄口流走。`, 'warning');
+      announce(node.loss ? 'The Lower Run lost 1 drop through a crack.' : `${event.amount} ${event.amount === 1 ? 'drop drained' : 'drops drained'} through the spillway.`, 'warning');
       sound.cue('leak');
     }
   }
@@ -238,15 +238,15 @@ function updateWater(now) {
   if (!simulation.won) {
     mode = 'failed';
     const reason = simulation.rejected;
-    const why = reason ? `${level.nodes[reason.to].name}太高，水流被挡住。` : simulation.loss ? '有水渗漏或流入泄口，苗圃没有集满。' : '有苗圃还没集满，重新分配水量。';
-    announce(why + ' 调闸后可重试。', 'warning', 7);
+    const why = reason ? `${level.nodes[reason.to].name} is uphill. Water could not reach it.` : simulation.loss ? 'Some water was lost before the beds could fill.' : 'One or more beds still need water.';
+    announce(why + ' Adjust the gates and try again.', 'warning', 7);
     sound.cue('fail');
     render();
   } else if (index === levels.length - 1) {
     showEnding(true);
   } else {
     mode = 'passed';
-    announce('苗圃已灌满。');
+    announce('The beds are full.');
     sound.cue('win');
     render();
     remember();
@@ -267,7 +267,7 @@ function showEnding(withSound) {
 
 function angleLabel(value) {
   const side = Math.abs(value - 0.14) > 0.35;
-  $('angle').innerHTML = side ? '正视 <span aria-hidden="true">↙</span>' : '侧视 <span aria-hidden="true">↗</span>';
+  $('angle').innerHTML = side ? 'Front view <span aria-hidden="true">↙</span>' : 'Side view <span aria-hidden="true">↗</span>';
 }
 
 $('viewport').addEventListener('pointerdown', event => {
