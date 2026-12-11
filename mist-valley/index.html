@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071e23">
+  <title>雾谷引流 · The Mistwater Works</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+  <main id="game" class="game" aria-label="雾谷引流">
+    <header class="masthead">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">≋</span><div><h1>雾谷引流</h1><p>MISTWATER WORKS</p></div></div>
+      <button class="icon-button" id="sound" type="button" aria-pressed="true" aria-label="关闭声音" title="声音">♪</button>
+    </header>
+    <div class="stage-bar">
+      <div><span class="stage-index" id="stage-index">01</span><span id="stage-name">初露台</span></div>
+      <ol class="steps" aria-label="三段峡谷进度"><li></li><li></li><li></li></ol>
+    </div>
+    <section class="viewport" id="viewport" aria-label="3D 峡谷水道">
+      <div id="canvas"></div>
+      <div id="markers"></div>
+      <div class="scene-tools"><button id="angle" type="button" class="angle">侧视 <span aria-hidden="true">↗</span></button><span id="drag-hint">拖动旋转峡谷</span></div>
+      <p id="feedback" role="status" hidden></p>
+    </section>
+    <section class="console" aria-label="引水控制台">
+      <div class="readout"><div><span id="panel-label">闸门</span><h2 id="panel-title">初露闸</h2></div><div class="water-meter"><b id="water">3</b><span>滴蓄水</span></div></div>
+      <p id="instruction"></p>
+      <div class="options" id="options" aria-label="闸门出水方向"></div>
+      <div class="actions"><button type="button" id="reset" class="reset" aria-label="重置本段" title="重置本段">↶</button><button type="button" id="release" class="release">开闸放水 <span aria-hidden="true">↓</span></button></div>
+    </section>
+    <section id="ending" class="ending" aria-labelledby="ending-title" hidden>
+      <span class="ending-mark" aria-hidden="true">≋</span><p>THE VALLEY FLOWS AGAIN</p><h2 id="ending-title">雾谷复苏</h2><p class="ending-copy">三段水道重新连通。峡谷里的灯，今晚会为新苗亮着。</p>
+      <button type="button" id="replay" class="release">再走一遍 <span aria-hidden="true">↶</span></button>
+    </section>
+  </main>
+  <noscript>请启用 JavaScript 后进入雾谷。</noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
