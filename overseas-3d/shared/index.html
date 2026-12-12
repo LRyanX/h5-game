@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="{{BG}}">
+<link rel="icon" href="data:,">
+<title>{{TITLE}}</title>
+<link rel="stylesheet" href="./shared/game.css">
+<script type="importmap">{"imports":{"three":"./shared/vendor/three.module.js"}}</script>
+</head>
+<body style="--bg:{{BG}};--ink:{{INK}};--accent:{{ACCENT}};">
+<main id="app" aria-label="{{TITLE}}">
+  <div id="stage" aria-label="3D playfield"></div>
+  <header class="hud">
+    <h1>{{TITLE}}</h1>
+    <button id="audio" type="button" aria-label="Mute sound" aria-pressed="false">♪</button>
+  </header>
+  <div id="progress"><b id="score"></b><div id="meter" aria-hidden="true"></div></div>
+  <div id="pins"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <footer id="controls"><p id="instruction">Loading…</p><div id="options"></div></footer>
+  <section id="result" hidden aria-labelledby="ending">
+    <h2 id="ending"></h2><p id="summary"></p><button type="button" id="again">Play again</button>
+  </section>
+</main>
+<script type="module">
+import("./game.js").catch(error => {
+  console.error(error);
+  document.getElementById("instruction").textContent = "The 3D game could not load. Reopen in a WebGL 2 browser.";
+});
+</script>
+</body>
+</html>
