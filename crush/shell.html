@@ -1,0 +1,26 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><title>@TITLE</title><link rel=icon href="data:,">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
+body{margin:0;background:#100e21;color:white;font:900 16px system-ui;overflow:hidden}
+main{width:min(100vw,55vh);height:100dvh;position:relative;margin:auto;background:radial-gradient(ellipse at 50% 35%,@BG,#110e28 105%);overflow:hidden}
+canvas,svg{position:absolute;inset:0;width:100%;height:100%}svg,header,footer,aside{pointer-events:none}
+header,footer,aside,section,button{position:absolute}header{top:max(16px,env(safe-area-inset-top));left:5%;right:5%;text-shadow:0 3px 0 #10092388}
+h1{margin:0;font-size:clamp(19px,5.6vw,29px);letter-spacing:-1px;font-style:italic;text-transform:uppercase}
+b{font-size:32px;letter-spacing:-1px}small{margin-left:12px;color:@ACC}
+progress{display:block;width:100%;height:7px;appearance:none;border:none;margin-top:5px}progress::-webkit-progress-bar{background:#10082666;border-radius:8px}progress::-webkit-progress-value{background:@ACC;border-radius:8px}
+button,footer{background:#141029eb;color:white;border:2px solid #ffffff50;padding:9px 15px;border-radius:25px;font:inherit}
+button{right:0;top:0;pointer-events:auto}footer{bottom:max(4%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(12px,3.5vw,16px);box-shadow:0 4px 0 @ACC}
+aside{top:22%;width:100%;text-align:center;color:@ACC;font:bold italic 34px system-ui;text-shadow:0 3px 0 #160c38,0 0 17px @BG}
+section{inset:auto 6% 10%;text-align:center;background:#100e28f5;border-radius:28px;padding:22px;border:2px solid @ACC}h2{margin:0;font-size:30px}section button{position:static;background:@ACC;color:#161129;width:100%}
+
+main{background:radial-gradient(ellipse at 50% 47%,@BG 5%,#171027 105%)}
+h1{font-size:clamp(16px,4.8vw,25px)}header{top:max(10px,env(safe-area-inset-top))}b{font-size:23px}small{font-size:12px}
+article{position:absolute;bottom:3%;left:4%;right:4%;border:1px solid #ffffff52;border-radius:25px;padding:14px;background:#16112bf7;box-shadow:0 10px 40px #14052655}
+strong{color:@ACC;font-size:13px;letter-spacing:1px}#line{margin:6px 0 12px;line-height:1.25;font-weight:650;font-size:clamp(14px,4.2vw,19px)}
+nav,form{display:flex;gap:7px}article button{position:static;flex:1;background:@ACC;color:#161125;font-size:14px;line-height:1.15;padding:10px 6px}
+nav button+button{background:white}form{margin-top:8px}input{font:500 16px system-ui;color:white;min-width:0;flex:1;background:#ffffff12;border-radius:18px;border:none;padding:8px 12px;user-select:text;-webkit-user-select:text}form button{flex:0;padding:7px 14px}
+#reply{position:absolute;top:15%;left:7%;right:7%;text-align:center;background:#100925d9;border-radius:16px;padding:9px 12px;font-size:14px;pointer-events:none}
+aside{top:25%;font-size:26px}footer{font-size:clamp(11px,3.2vw,16px);bottom:3%}
+[hidden]{display:none!important}
+@media(max-height:560px){article{padding:9px}#line{margin:3px 0 7px}header{top:4px}#reply{top:18%}}
+#more{display:flex;justify-content:space-evenly;gap:6px;margin-top:9px}a{color:white;font-size:12px;padding:4px 0} </style><main><canvas></canvas><svg><polyline fill="none" stroke="@ACC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><header><h1>@TITLE</h1><button aria-label="Sound">♫</button><b>0</b><small></small><progress value="0" max="1"></progress></header><aside></aside><footer hidden>@TIP</footer><div id=reply hidden></div><article><strong></strong><div id=line></div><nav><button></button><button></button></nav><form><input aria-label="Custom reply" placeholder="Or type a reply…" maxlength=90 autocomplete=off><button>Send</button></form></article><section hidden><h2></h2><p></p><button>Play again</button></section></main><script type=module src="./app.js"></script></html>

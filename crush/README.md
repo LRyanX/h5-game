@@ -1,0 +1,4 @@
+# Crush Arcade
+Run Node 22+ from this directory. Build one or more stories with `node build.mjs firefly-promise plush-crush heart-frequency boba-butterflies wish-wire wheel-of-blush paper-plane-date petal-code rink-sync love-locks`. Serve the resulting dist folders over HTTP. The local build uses the repository's MIT Three.js modules (../overseas-3d/shared/vendor). For packaged builds copy those modules and LICENSE into vendor, then pass the desired story keys to build.mjs. The first is the home story. Each other story gets a link and a standalone page.
+
+All characters, game geometry and synthesized sound are original. The text box runs English keyword and intent matching on device. Three authored scenes recall earlier choices and lead to one of three endings, including a friends-only route. No LLM or remote chat service. Messages are not saved. The sound toggle is stored locally.
