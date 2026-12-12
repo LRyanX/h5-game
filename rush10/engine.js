@@ -1,7 +1,10 @@
 import * as T from './three.module.js'
+const saveKey='round:'+document.title
+const [round,bank]=JSON.parse(sessionStorage.getItem(saveKey)||'[1,0]')
+const tier=round-1
 const $=q=>document.querySelector(q), canvas=$('canvas'), scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.1,130), renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
 const V=(...a)=>new T.Vector3(...a),pi=Math.PI,rand=Math.random,clamp=T.MathUtils.clamp,accent=$('polyline').getAttribute('stroke')
-let W,H,span=10,score=0,chain=0,started=false,ended=false,t=0,last=0,shake=0,down=()=>{},drag=()=>{},up=()=>{},tick=()=>{},held=false
+let W,H,span=10,score=bank,chain=0,started=false,ended=false,t=0,last=0,shake=0,down=()=>{},drag=()=>{},up=()=>{},tick=()=>{},held=false
 function resize(){W=canvas.clientWidth;H=canvas.clientHeight;renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(W,H,false);camera.aspect=W/H;camera.fov=2*Math.atan(.225/camera.aspect)*180/pi;camera.updateProjectionMatrix()}
 resize();onresize=resize
 function look(y,z,target=0){camera.position.set(0,y,z);camera.lookAt(0,0,target);camera.updateMatrixWorld()}
@@ -20,7 +23,8 @@ function face(x,y,z,c){let g=group(x,y,z);obj(ball,c,0,0,0,.5,.46,.47,g)
  for(let s of [-1,1]){obj(ball,c,s*.26,.4,0,.14,.32,.15,g);obj(ball,ink,s*.18,.12,.42,.055,.095,.05,g);obj(ball,pink,s*.26,0,.41,.075,.04,.04,g)}return g}
 function screen(o){let p=o.getWorldPosition(V()).project(camera);return [(1+p.x)*W/2,(1-p.y)*H/2]}
 function plane(x,y,h=0){let v=V(2*x/W-1,1-2*y/H,.5).unproject(camera).sub(camera.position);return camera.position.clone().addScaledVector(v,(h-camera.position.y)/v.y)}
-function hud(v,s){$('progress').value=clamp(v,0,1);$('small').textContent=s}
+$('b').textContent=score
+function hud(v,s){$('progress').value=clamp(v,0,1);$('small').textContent='L'+round+' · '+s}
 function tip(s){$('footer').textContent=s}
 let ac,out,noise,beat=0,next=0,bpm=126,muted=localStorage.getItem('rushMute')==='1'
 function sound(){
@@ -62,9 +66,16 @@ function finish(win=true,msg=''){
  let k='rush'+document.title,best=Math.max(score,+localStorage.getItem(k));localStorage.setItem(k,best)
  $('section').hidden=false;$('footer').hidden=true;$('h2').textContent=win?'You crushed it!':'So close!'
  $('p').textContent=msg+' · '+score+' pts · Best '+best
+ const more=win&&round<3
+ $('h2').textContent=more?'Level '+round+' clear!':win?'Triple clear!':'Try level '+round+' again'
+ $('section button').textContent=more?'Next level  →':win?'New run':'Retry level'
+ $('section button').onclick=()=>{
+  sessionStorage.setItem(saveKey,JSON.stringify(more?[round+1,score]:win?[1,0]:[round,bank]))
+  location.reload()
+ }
  if(win)[392,494,587,784,988].forEach((f,i)=>note(f,.55,.34,'triangle',f,i*.085));else miss('Try again')
 }
-$('section button').onclick=()=>location.reload()
+
 let pointer
 for(let e of ['pointerdown','pointermove','pointerup','pointercancel'])canvas.addEventListener(e,a=>{
  if(ended)return

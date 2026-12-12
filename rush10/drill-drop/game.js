@@ -7,9 +7,9 @@ for(let j=0;j<28;j++){
  floors.push(m)
  for(let k=0;k<8;k++){let a=k*pi/4;obj(box,white,Math.sin(a)*.95,0,Math.cos(a)*.95,.018,.88,.105,m).rotation.y=a}
 }
-function danger(j){return j%6===4||j%6===5}
+function danger(j){return j%(6-tier)>=4-tier}
 tick=dt=>{
- if(!started){floors[4].material=floors[5].material=mats.get(pink);return}
+ if(!started){floors.forEach((m,j)=>{if(danger(j))m.material=mats.get(pink)});return}
  wait=Math.max(0,wait-dt)
  tower.position.y+=(1+i*.72-tower.position.y)*dt*13;tower.rotation.y+=dt*2
  hero.position.y=1.85+(held?0:.65*Math.abs(Math.sin(t*6)))

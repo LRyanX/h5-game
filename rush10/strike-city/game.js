@@ -6,7 +6,7 @@ for(let s of [-1,1])obj(box,mint,3.55*s,.08,0,.13,.25,17)
 for(let x of [-2,-1,0,1,2])obj(gem,ink,x,.01,.8-Math.abs(x)*.36,.1,.02,.22)
 let marble=obj(ball,0x6324ef,0,.64,5,.64),pins=[],shots=0,rolling=false,x0,y0,vx=0,total=0
 for(let j=0;j<4;j++)for(let k=0;k<=j;k++){
- let g=group((k-j/2)*1.26,0,-3-j*1.27)
+ let g=group((k-j/2)*(1.26+tier*.17),0,-3-j*1.27+(k%2)*tier*.24)
  obj(ball,white,0,.59,0,.39,.65,.39,g);obj(ball,white,0,1.4,0,.27,.35,.27,g);obj(disc,pink,0,1.1,0,.21,.21,.21,g);pins.push({g,v:V()})
 }
 down=(x,y)=>{x0=x;y0=y}

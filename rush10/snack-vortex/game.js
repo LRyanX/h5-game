@@ -3,7 +3,7 @@ look(22,8)
 obj(box,0x49b7bc,0,-.35,0,9.5,.55,15)
 let pit=obj(disc,0x100921,0,0,0,.78,.04,.78),rim=ground(0,.04,0,.78,pink),r=.78,food=[],goal=V(),n=0
 for(let i=0;i<48;i++){
- let a=i%4===0?.81:i%3?.27:.51,x=(i%6-2.5)*1.4,z=(Math.floor(i/6)-3.5)*1.7
+ let a=(i+tier)%4===0?.81:i%3?.27:.51,x=(i%6-2.5)*1.4,z=(Math.floor(i/6)-3.5)*1.7
  let m=obj(i%2?ball:box,[pink,gold,white,mint][i%4],x,a,z,a,a,a);food.push({m,a})
 }
 down=drag=(x,y)=>{goal=plane(x,y);goal.x=clamp(goal.x,-4,4);goal.z=clamp(goal.z,-7,7)}
@@ -16,5 +16,5 @@ tick=dt=>{
  if(o.m.scale.x>.075)return true
  scene.remove(o.m);n++;r+=.023;pit.scale.x=pit.scale.z=r;rim.scale.setScalar(r)
  hit(p,2,n%10?'YUM ×'+n:'GROW!',o.m.material.color,180+n*8);return false})
- hud(n/48,n+'/48  •  '+Math.ceil(20-t)+'s');if(!food.length||t>=20)finish(!food.length,n+' snacks')
+ hud(n/48,n+'/48  •  '+Math.ceil(20-2*tier-t)+'s');if(!food.length||t>=20-2*tier)finish(!food.length,n+' snacks')
 }

@@ -22,6 +22,6 @@ tick=dt=>{
  if(lock&&(lock-=dt)<=0){lock=0
  if(chosen[0].id===chosen[1].id){pairs++;chosen.forEach(o=>{o.g.visible=false;hit(o.g.position,5,'TWINS!',gold)})}
  else{chosen.forEach(o=>o.open=false);miss('Try another pair')}
- chosen=[];if(pairs===6||moves===18)finish(pairs===6,pairs+' pairs')}
- hud(pairs/6,pairs+'/6  •  '+(18-moves)+' turns left')
+ chosen=[];if(pairs===6||moves===18-tier*3)finish(pairs===6,pairs+' pairs')}
+ hud(pairs/6,pairs+'/6  •  '+(18-tier*3-moves)+' turns left')
 }
