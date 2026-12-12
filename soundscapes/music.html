@@ -1,0 +1,23 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>@TITLE</title>
+<style>
+*{box-sizing:border-box}body{--a:@ACC;margin:0;background:#080914;color:#fff;font:600 14px system-ui}
+main{position:relative;max-width:540px;height:100dvh;min-height:460px;overflow:hidden;margin:auto;background:radial-gradient(circle at 40% 33%,@BG,#090916 75%);display:flex;flex-direction:column}
+header,nav,section,label{display:flex;align-items:center;justify-content:space-between}header{padding:max(16px,env(safe-area-inset-top)) 6% 0;font-size:18px;letter-spacing:-.6px}
+canvas{width:100%;flex:1;height:0;touch-action:none;cursor:grab}button,a{color:inherit;font:inherit;cursor:pointer}button{border:none;background:transparent;min-height:42px;min-width:44px;border-radius:30px}
+#fx,#queue{font:bold 11px system-ui;letter-spacing:1px;background:#ffffff12;padding:0 14px}
+footer{padding:0 7% max(12px,env(safe-area-inset-bottom))}h1{margin:0;font-size:clamp(20px,5.9vw,30px);letter-spacing:-1px;line-height:1.1}
+small{color:var(--a);font-size:13px}#hint{color:#ffffffa8;font-size:12px;text-align:center;margin:0 0 14px}
+input{width:100%;accent-color:var(--a);height:24px;margin:9px 0 0;cursor:pointer}
+label{font:12px monospace;color:#c6c6d8}nav{margin:6px auto 10px;max-width:380px;font-size:20px}
+#play{background:var(--a);color:#100d24;width:64px;height:64px;box-shadow:0 0 36px color-mix(in srgb,var(--a),transparent 73%)}
+#repeat,#shuffle{font-size:11px;letter-spacing:1px;color:#aaa8c3}
+#repeat.on,#shuffle.on{color:var(--a)}
+#credit{font-size:11px;color:#bbb9cc;text-align:center}dialog{background:#161428;color:white;border:1px solid #ffffff36;border-radius:22px;width:min(92%,430px)}dialog::backdrop{background:#090717be}dialog button{display:block;width:100%;text-align:left;padding:12px}button:active{transform:scale(.95)}.selected{color:var(--a)}
+@media(max-height:620px){#play{width:52px;height:52px}nav{margin:0 auto 6px}#hint{margin:0 0 8px}}
+</style><main><header>@TITLE<button id=fx>FX ON</button></header><canvas></canvas>
+<footer><div id=hint>Tap play · @HINT</div><section><div><h1></h1><small>Josh Woodward</small></div><button id=queue>LIST</button></section>
+<input type=range value=0 min=0 max=1000 aria-label="Seek"><label><span>0:00</span><span id=duration>–:––</span></label>
+<nav><button id=shuffle> MIX </button><button id=prev aria-label=Previous>◀◀</button><button id=play aria-label=Play>▶</button><button id=next aria-label=Next>▶▶</button><button id=repeat>LOOP</button></nav>
+<div id=credit>Josh Woodward · <a id=source target=_blank rel=noopener>Source</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target=_blank rel=noopener>CC BY 4.0</a> · Original audio</div></footer>
+<dialog><header>Five tracks<button id=close>Close</button></header><div id=list></div></dialog>
+<audio preload=metadata></audio></main><script type=module src="./main.js"></script></html>

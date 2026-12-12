@@ -1,0 +1,10 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>@TITLE</title>
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none;-webkit-user-select:none}body{margin:0;--a:@ACC;background:#09091a;color:white;font:700 14px system-ui}
+main{position:relative;height:100dvh;width:min(100vw,56dvh);margin:auto;background:radial-gradient(ellipse at 48% 38%,@BG,#100e24);overflow:hidden}
+canvas{width:100%;height:100%}header,footer{position:absolute;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+header{top:max(9px,env(safe-area-inset-top));font-size:21px;letter-spacing:-1px}footer{bottom:max(12px,env(safe-area-inset-bottom));gap:6px}
+button{pointer-events:auto;border:1px solid #ffffff46;border-radius:24px;font:800 12px system-ui;color:white;background:#110e24aa;min-height:40px;padding:0 14px}
+footer button{flex:1}footer button:last-child{color:#160d23;background:var(--a)}button:active{transform:scale(.92)}
+#hint{position:absolute;bottom:10.6%;text-align:center;width:100%;font-size:clamp(11px,3.4vw,16px);color:var(--a);pointer-events:none}
+</style><main><canvas aria-label="3D puzzle phone"></canvas><header>@TITLE<button id=fx>FX ON</button></header><div id=hint role=status>@HINT</div><footer><button id=reset>Restart</button><button id=flip>Flip phone</button><button id=help>Hint</button></footer></main><script type=module src="./main.js"></script></html>
