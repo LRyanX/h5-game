@@ -1,0 +1,2 @@
+# Rush 10
+Ten standalone English portrait games. From this folder, run `node build.mjs loot-loop sky-stomp beat-bloom stack-fever juice-slash snack-vortex drill-drop strike-city gem-twins prism-break` with Node 22+. Serve each game's dist over HTTP. Each game.js holds the game logic and a JSON metadata comment. The builder bundles only that game, the shared runtime, the shell and local Three.js (MIT, see ../overseas-3d/shared/vendor/LICENSE). Geometry and sound synthesis are original. Sound and best score persist locally.
