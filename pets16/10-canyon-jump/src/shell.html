@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Canyon Jump</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#c98a5a;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  body{font-family:"Arial Black","Helvetica Neue",Impact,system-ui,sans-serif;color:#fff}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .ui{position:fixed;pointer-events:none}
+  /* rally plate HUD, top-left only: the top-right 144x64 stays empty */
+  #hud{left:10px;top:10px;max-width:calc(100% - 168px);display:flex;flex-direction:column;gap:5px}
+  .plate{background:#f2e6cf;color:#2b1a10;border:3px solid #2b1a10;border-radius:4px 14px 4px 14px;padding:4px 10px 5px;box-shadow:0 3px 0 rgba(43,26,16,.55);transform:skewX(-8deg)}
+  #tNum{font-size:10px;letter-spacing:.16em;color:#c2541c}
+  #tName{font-size:16px;line-height:1.05;text-transform:uppercase}
+  #tGoal{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;font-size:11.5px;color:#5a3a24;margin-top:1px}
+  #row{display:flex;gap:6px;align-items:center}
+  .chip{background:rgba(32,20,12,.78);border:2px solid #f4a261;border-radius:9px;padding:3px 8px;font-size:14px;transform:skewX(-8deg)}
+  #lives{display:flex;gap:3px}
+  #lives i{width:14px;height:9px;border-radius:3px 6px 2px 2px;background:#2a9d8f;box-shadow:inset 0 -3px 0 #16615a}
+  #lives i.off{background:#5a4434;box-shadow:none;opacity:.6}
+  #bar{height:6px;width:150px;background:rgba(32,20,12,.6);border-radius:3px;position:relative;overflow:hidden;transform:skewX(-8deg)}
+  #bar b{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#2a9d8f,#f4a261)}
+  #bar s{position:absolute;top:0;bottom:0;width:3px;background:#1a0f08}
+  #spd{right:12px;bottom:14px;text-align:right}
+  #spdN{font-size:34px;line-height:1;font-style:italic;text-shadow:0 3px 0 #6b2f12,0 0 10px rgba(0,0,0,.35)}
+  #spdU{font-size:11px;letter-spacing:.2em;color:#ffe3c4;text-shadow:0 1px 0 #000}
+  #boost{display:inline-block;margin-top:3px;font-size:13px;padding:2px 8px;border-radius:8px;background:#2a9d8f;border:2px solid #fff;opacity:0;transform:skewX(-8deg);transition:opacity .2s}
+  #boost.on{opacity:1}
+  #mute{position:fixed;left:10px;bottom:12px;width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.75);background:rgba(32,20,12,.62);display:grid;place-items:center;pointer-events:auto;cursor:pointer;touch-action:none}
+  #mute svg{width:24px;height:24px}
+  #hint{left:50%;top:27%;transform:translateX(-50%);background:rgba(32,20,12,.84);border:2px solid #f4a261;border-radius:20px;padding:7px 15px;font-size:15px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .25s;text-align:center}
+  #hint.show{opacity:1}
+  #hand{left:50%;top:38%;width:54px;height:54px;margin:-27px 0 0 -20px;opacity:0;transition:opacity .2s;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+  #hand.show{opacity:1}
+  #hand.h{animation:hx 1.1s ease-in-out infinite}#hand.v{animation:hy 1.1s ease-in-out infinite}
+  @keyframes hx{0%,100%{transform:translateX(-34px)}50%{transform:translateX(34px)}}
+  @keyframes hy{0%,100%{transform:translateY(-30px)}50%{transform:translateY(30px)}}
+  #gauge{right:10px;top:42%;width:118px;height:118px;margin-top:-59px;opacity:0;transition:opacity .15s}
+  #gauge.show{opacity:1}
+  #grade{left:0;right:0;top:36%;text-align:center;font-size:44px;font-style:italic;text-transform:uppercase;opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1);text-shadow:0 4px 0 #6b2f12,0 8px 16px rgba(0,0,0,.4)}
+  #grade.show{opacity:1;transform:scale(1)}
+  #grade small{display:block;font-size:14px;letter-spacing:.2em;font-style:normal;color:#ffe3c4}
+  #wind{left:50%;top:21%;transform:translateX(-50%);font-size:14px;background:rgba(42,157,143,.9);border:2px solid #fff;border-radius:12px;padding:4px 12px;opacity:0;transition:opacity .25s;white-space:nowrap}
+  #wind.show{opacity:1}
+  #lines{position:fixed;inset:-10%;width:120%;height:120%;pointer-events:none;opacity:0;mix-blend-mode:screen}
+  #fade{position:fixed;inset:0;background:#2b1a10;opacity:0;pointer-events:none;transition:opacity .35s}
+  #card{position:fixed;left:50%;bottom:4%;transform:translateX(-50%) translateY(24px);width:min(92vw,430px);background:#f2e6cf;color:#2b1a10;border:4px solid #2b1a10;border-radius:10px 26px 10px 26px;padding:14px 14px 16px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 8px 0 rgba(43,26,16,.5),0 16px 30px rgba(0,0,0,.4);max-height:88vh;overflow:auto;box-sizing:border-box}
+  #card.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+  #cTag{font-size:11px;letter-spacing:.24em;color:#c2541c}
+  #cTitle{font-size:30px;line-height:1;text-transform:uppercase;font-style:italic}
+  #card.fail #cTitle{color:#b2361a}
+  #cSub{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;font-size:13px;color:#6a4a32;margin:5px 0 2px}
+  #stars{font-size:36px;letter-spacing:6px;color:#d9c7a6;margin:2px 0}
+  #stars .on{color:#f08a3c;text-shadow:0 2px 0 #7a3a10}
+  #stats{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;font-size:14px;display:flex;justify-content:center;gap:14px;margin:2px 0 6px}
+  #lands{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+  .lb{font-size:11px;padding:3px 7px;border-radius:7px;color:#fff;transform:skewX(-8deg)}
+  .lb.p{background:#2a9d8f}.lb.g{background:#7aa33a}.lb.r{background:#c98a2a}.lb.c{background:#b2361a}.lb.f{background:#4a3424}
+  #tbl{display:none;width:100%;border-collapse:collapse;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;font-size:12.5px;margin:2px 0 10px}
+  #tbl td{padding:4px 3px;border-bottom:1px solid #d9c7a6;text-align:left}
+  #tbl td:last-child{text-align:right;color:#f08a3c;letter-spacing:1px}
+  #cBtn{font-family:inherit;font-size:22px;color:#fff;background:linear-gradient(180deg,#36b3a3,#1f7f75);border:0;border-bottom:5px solid #12524b;border-radius:12px;padding:12px 26px;min-width:230px;cursor:pointer;text-transform:uppercase;touch-action:none;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+  #cBtn svg{width:22px;height:22px}
+  #card.fail #cBtn{background:linear-gradient(180deg,#f39a5a,#d0561e);border-bottom-color:#7a2c0c}
+  #cBtn:active{transform:translateY(2px);border-bottom-width:3px}
+  @media (max-height:620px){#hint{top:24%}#grade{font-size:36px;top:32%}#gauge{width:96px;height:96px;margin-top:-48px}#cTitle{font-size:26px}#stars{font-size:30px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<canvas id="lines"></canvas>
+<div id="hud" class="ui">
+  <div class="plate"><div id="tNum">TRACK 1/5</div><div id="tName">First Leap</div><div id="tGoal">Clear 2 jumps</div></div>
+  <div id="row"><div class="chip" id="time">0:00.0</div><div class="chip"><div id="lives"><i></i><i></i><i></i></div></div></div>
+  <div id="bar"><b></b></div>
+</div>
+<div id="spd" class="ui"><div id="spdN">0</div><div id="spdU">KM/H</div><div id="boost">BOOST</div></div>
+<div id="mute" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="mWave" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path id="mX" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg></div>
+<div id="hint" class="ui"></div>
+<svg id="hand" class="ui" viewBox="0 0 64 64"><path d="M26 6c3 0 5 2 5 5v17l3-1c3-1 6 1 6 4l1 1c3-1 6 1 6 4 3-1 6 1 6 4v10c0 7-6 12-13 12H31c-4 0-7-2-9-5L12 42c-2-3 0-6 3-6 2 0 3 1 5 3l1 1V11c0-3 2-5 5-5z" fill="#fff" stroke="#2b1a10" stroke-width="3"/></svg>
+<canvas id="gauge" class="ui" width="236" height="236"></canvas>
+<div id="wind" class="ui">WIND</div>
+<div id="grade" class="ui"><span id="gTxt">PERFECT</span><small id="gSub"></small></div>
+<div id="fade"></div>
+<div id="card"><div id="cTag">TRACK 1</div><div id="cTitle">Cleared</div><div id="cSub"></div><div id="stars"><span>★</span><span>★</span><span>★</span></div><div id="stats"></div><div id="lands"></div><table id="tbl"></table><button id="cBtn"><span id="cBtnT">Next</span></button></div>
+<!--GAME-->
+</body>
+</html>

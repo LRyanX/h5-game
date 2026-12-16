@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>第十五期 · 作品展示</title>
+<style>
+  :root { --bg:#0e1013; --card:#171a1f; --line:#262a31; --text:#eef0f3; --dim:#9aa1ab; --red:#e2463b; --cyan:#3ad0d6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif; padding:40px 32px 64px; }
+  header { max-width:1320px; margin:0 auto 28px; display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+  header h1 { font-size:30px; letter-spacing:.5px; }
+  header p { color:var(--dim); margin-top:6px; font-size:14px; }
+  .tabs { display:flex; gap:8px; }
+  .tabs button { background:var(--card); color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:8px 16px; font-size:14px; cursor:pointer; }
+  .tabs button.on { color:#111; background:var(--text); border-color:var(--text); }
+  h2 { max-width:1320px; margin:32px auto 14px; font-size:16px; color:var(--dim); font-weight:600; display:flex; align-items:center; gap:10px; }
+  h2 i { width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .grid { max-width:1320px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); gap:18px; }
+  @media (max-width:1200px){ .grid{ grid-template-columns:repeat(3,1fr);} }
+  @media (max-width:760px){ .grid{ grid-template-columns:repeat(2,1fr);} body{padding:24px 14px;} }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; transition:transform .15s, border-color .15s; }
+  .card:hover { transform:translateY(-3px); border-color:#3a404a; }
+  .cover { position:relative; aspect-ratio:3/4; overflow:hidden; background:#000; }
+  .cover img { width:100%; height:100%; object-fit:cover; object-position:center 40%; display:block; }
+  .no { position:absolute; left:10px; top:10px; background:rgba(0,0,0,.65); backdrop-filter:blur(4px); font-weight:800; font-size:13px; padding:4px 9px; border-radius:8px; }
+  .play { position:absolute; right:10px; bottom:10px; background:var(--text); color:#111; font-weight:700; font-size:13px; padding:7px 12px; border-radius:999px; opacity:.92; }
+  .body { padding:14px 14px 16px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .title { font-size:19px; font-weight:800; letter-spacing:.2px; }
+  .sub { font-size:12px; color:var(--dim); }
+  .how { font-size:13.5px; line-height:1.65; color:#d4d8de; }
+  .ctrl { margin-top:auto; font-size:12px; color:var(--dim); border-top:1px solid var(--line); padding-top:9px; }
+  /* 预览弹窗 */
+  #modal { position:fixed; inset:0; background:rgba(5,6,8,.94); display:none; align-items:center; justify-content:center; gap:36px; z-index:10; padding:20px; }
+  #modal.open { display:flex; }
+  .phone { background:#000; border-radius:34px; padding:10px; box-shadow:0 20px 60px rgba(0,0,0,.6); border:1px solid #333; }
+  .phone iframe { display:block; border:0; border-radius:26px; background:#000; }
+  .side { width:300px; display:flex; flex-direction:column; gap:12px; }
+  .side .title { font-size:28px; }
+  .side .how { font-size:15px; }
+  .btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+  .btns a, .btns button { font-size:14px; padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; text-decoration:none; }
+  .btns .primary { background:var(--text); color:#111; border-color:var(--text); font-weight:700; }
+  @media (max-width:760px){ #modal{ flex-direction:column; gap:12px; } .side{ width:100%; max-width:390px; } .side .how{display:none;} }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>第十五期 · 8 件作品</h1>
+    <p>点任意卡片，在手机尺寸里直接试玩（游戏有声音，记得开声音）。</p>
+  </div>
+  <div class="tabs">
+    <button class="on" data-f="all">全部</button>
+    <button data-f="萌宠">萌宠小队</button>
+    <button data-f="竞速">竞速驾驶 3D</button>
+  </div>
+</header>
+<div id="list"></div>
+
+<div id="modal">
+  <div class="phone"><iframe id="frame" allow="autoplay"></iframe></div>
+  <div class="side">
+    <div class="sub" id="mNo"></div>
+    <div class="title" id="mTitle"></div>
+    <div class="how" id="mHow"></div>
+    <div class="ctrl" id="mCtrl" style="border:0;padding:0"></div>
+    <div class="btns">
+      <button class="primary" id="mReload">重新开始</button>
+      <a id="mOpen" target="_blank">新窗口打开</a>
+      <button id="mClose">关闭（Esc）</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const WORKS = [
+  { no:'01', dir:'萌宠', title:'Paw Disc Dash', hero:'橘猫', path:'01-shield-bounce',
+    how:'拖动瞄准、松手扔出猫爪飞盘，让它在墙上反弹、一次穿过一排训练机器人，再飞回手里。一共 5 关，后面会有移动的墙和只能从背后打的护盾机器人，要算好反弹路线。',
+    ctrl:'拖动瞄准 · 松手扔盾' },
+  { no:'02', dir:'萌宠', title:'Honey Hammer', hero:'小熊', path:'02-hammer-call',
+    how:'先把蜂蜜弹力锤扔向冰巨人，落地后按住屏幕左右滑，对准召回路线再松手，锤子飞回来的路上还能再砸一次。连续命中会攒满雷电，下一锤能劈开冰盾，最后一关打冰巨人之王。',
+    ctrl:'拖动扔锤 · 按住滑动召回' },
+  { no:'03', dir:'萌宠', title:'Jet Bunny Rescue', hero:'飞兔', path:'03-pulse-rescue',
+    how:'拖动让飞兔在城市里飞，有人喊 HELP 就赶过去，在他掉下来时接住，送到绿色停机坪。点击掉落的碎块用掌心炮打碎，掉 3 个人就失败；第 4 关是夜里，只能靠胸前的探照灯找人。',
+    ctrl:'拖动飞行 · 点击开炮' },
+
+  { no:'05', dir:'萌宠', title:'Pocket Mouse', hero:'仓鼠', path:'05-tiny-big',
+    how:'用摇杆移动，点按钮在蚂蚁大小和巨人之间切换。变大能趟过水洼、推书搭坡、推积木挡玩具车；变小能钻门缝、钻床底。在厨房、书房、浴室、儿童房、客厅找回 5 块能量芯片。',
+    ctrl:'摇杆移动 · 按钮切换大小' },
+  { no:'06', dir:'竞速', title:'Hairpin Drift', hero:'秋日山路', path:'06-hairpin-drift',
+    how:'车会自己沿山路开，进弯时按住屏幕就开始漂移，拖动可以调整走内线还是外线。漂得越久火花越亮（蓝→橙→金），出弯时松手就能冲出一段加速；弯里松手太早会撞上护栏。',
+    ctrl:'按住漂移 · 拖动调线 · 出弯松手' },
+  { no:'07', dir:'竞速', title:'Desk GP', hero:'玩具车大赛', path:'07-desk-gp',
+    how:'左右拖动控制玩具车，和 3 辆对手车在书桌、厨房台面、床上、浴缸边比赛，每场 2 圈，拿到前三名过关。每条赛道都有捷径：窄尺子桥没有护栏会掉下去，书坡大路更稳但更长。',
+    ctrl:'左右拖动转向（自动油门）' },
+  { no:'08', dir:'竞速', title:'Neon Rain', hero:'雨夜霓虹', path:'08-neon-rain',
+    how:'雨夜的霓虹街道上，左右拖动换车道，贴着别的车擦过去能攒氮气，按住右下角的闪电按钮加速冲刺。撞车 3 次就失败；后面会有红灯路口横穿的车流、高架弯道和隧道。',
+    ctrl:'拖动换道 · 按住闪电加速' },
+
+  { no:'10', dir:'竞速', title:'Canyon Jump', hero:'峡谷飞跃', path:'10-canyon-jump',
+    how:'开着越野车冲上跳台飞过红岩峡谷，在空中上下拖动把车身摆平，落地平稳能拿 Perfect 和加速。摔歪了会翻车，掉进峡谷扣一条命；后面有窄石桥要瞄准，还有侧风会把车吹偏。',
+    ctrl:'地面左右拖 · 空中上下拖调平' },
+];
+
+const list = document.getElementById('list');
+function render(f) {
+  list.innerHTML = '';
+  const groups = [['萌宠','萌宠小队','#e2463b'],['竞速','竞速驾驶 3D','#3ad0d6']];
+  for (const [key, name, color] of groups) {
+    if (f !== 'all' && f !== key) continue;
+    const h = document.createElement('h2');
+    h.innerHTML = `<i style="background:${color}"></i>${name}`;
+    list.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid';
+    for (const w of WORKS.filter(w => w.dir === key)) {
+      const c = document.createElement('div'); c.className = 'card';
+      c.innerHTML = `
+        <div class="cover"><img src="gallery/${w.no}.jpg" alt="${w.title}" loading="lazy">
+          <span class="no">${w.no}</span><span class="play">▶ 试玩</span></div>
+        <div class="body">
+          <div class="title">${w.title}</div>
+          <div class="sub">${w.hero}</div>
+          <div class="how">${w.how}</div>
+          <div class="ctrl">操作：${w.ctrl}</div>
+        </div>`;
+      c.onclick = () => open(w);
+      grid.appendChild(c);
+    }
+    list.appendChild(grid);
+  }
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  render(b.dataset.f);
+});
+render('all');
+
+const modal = document.getElementById('modal'), frame = document.getElementById('frame');
+function fitPhone() {
+  const maxH = innerHeight - 90, maxW = innerWidth < 760 ? innerWidth - 40 : 420;
+  let h = Math.min(844, maxH), w = Math.round(h * 390 / 844);
+  if (w > maxW) { w = maxW; h = Math.round(w * 844 / 390); }
+  if (innerWidth < 760) h = Math.min(h, innerHeight - 170), w = Math.round(h * 390 / 844);
+  frame.style.width = w + 'px'; frame.style.height = h + 'px';
+}
+let cur = null;
+function open(w) {
+  cur = w;
+  document.getElementById('mNo').textContent = `${w.no} · ${w.dir === '萌宠' ? '萌宠小队' : '竞速驾驶 3D'} · ${w.hero}`;
+  document.getElementById('mTitle').textContent = w.title;
+  document.getElementById('mHow').textContent = w.how;
+  document.getElementById('mCtrl').textContent = '操作：' + w.ctrl;
+  document.getElementById('mOpen').href = `${w.path}/play.html`;
+  fitPhone(); frame.src = `${w.path}/play.html`;
+  modal.classList.add('open');
+}
+function close() { modal.classList.remove('open'); frame.src = 'about:blank'; cur = null; }
+document.getElementById('mClose').onclick = close;
+document.getElementById('mReload').onclick = () => { if (cur) frame.src = `${cur.path}/play.html?r=${Date.now()}`; };
+modal.onclick = e => { if (e.target === modal) close(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+addEventListener('resize', () => { if (cur) fitPhone(); });
+</script>
+</body>
+</html>
