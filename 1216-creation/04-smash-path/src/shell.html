@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Smash Path</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#3a3f45;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  body{font-family:"Arial Black","Helvetica Neue",Impact,system-ui,sans-serif;color:#fff}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .ui{position:fixed;pointer-events:none}
+  /* HUD top-left only: the top-right 144x64 stays empty */
+  #hud{left:10px;top:10px;max-width:calc(100% - 170px);display:flex;flex-direction:column;gap:6px}
+  .pill{background:linear-gradient(180deg,rgba(28,34,24,.86),rgba(18,22,16,.86));border:2px solid #7bc043;border-radius:6px 14px 6px 14px;padding:6px 11px 7px;box-shadow:0 3px 0 rgba(0,0,0,.35);transform:skewX(-4deg)}
+  #mNum{font-size:10px;letter-spacing:.14em;color:#9be05a}
+  #mName{font-size:16px;line-height:1.05;text-transform:uppercase;letter-spacing:.02em}
+  #mGoal{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:12px;color:#e9f3dc;margin-top:2px}
+  #mGoal.warn{color:#ffcf4a;animation:blink .6s steps(2) infinite}
+  @keyframes blink{50%{opacity:.45}}
+  #prog{display:flex;gap:4px;padding-left:2px}
+  #prog i{width:16px;height:6px;border-radius:2px;background:rgba(255,255,255,.25);transform:skewX(-20deg)}
+  #prog i.on{background:#7bc043}#prog i.cur{background:#fff}
+  #mute{position:fixed;left:10px;bottom:12px;width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.7);background:rgba(18,22,16,.7);display:grid;place-items:center;pointer-events:auto;cursor:pointer;touch-action:none}
+  #mute svg{width:24px;height:24px}
+  #hint{left:50%;top:96px;transform:translateX(-50%);background:rgba(18,22,16,.84);border:2px solid #7bc043;border-radius:20px;padding:8px 16px;font-size:15px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .25s}
+  #hint.show{opacity:1}
+  #hand{width:54px;height:54px;margin:-8px 0 0 -14px;opacity:0;transition:opacity .2s;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+  #hand.show{opacity:1;animation:tap 1s ease-in-out infinite}
+  @keyframes tap{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(4px,8px) scale(.9)}}
+  #banner{left:0;right:0;top:34%;text-align:center;opacity:0;transition:opacity .3s}
+  #banner.show{opacity:1}
+  #banner b{display:block;font-size:13px;letter-spacing:.3em;color:#9be05a;text-shadow:0 2px 0 #000}
+  #banner span{display:block;font-size:34px;text-transform:uppercase;text-shadow:0 3px 0 #1d3a12,0 6px 12px rgba(0,0,0,.5)}
+  #card{position:fixed;left:50%;bottom:4%;transform:translateX(-50%) translateY(20px);width:min(92vw,420px);background:linear-gradient(180deg,#1f2a18,#141a10);border:3px solid #7bc043;border-radius:10px 22px 10px 22px;padding:16px 16px 18px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #card.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+  #card.fail{border-color:#e0533a}
+  #cTitle{font-size:28px;text-transform:uppercase;line-height:1}
+  #card.fail #cTitle{color:#ff8a6a}
+  #cSub{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:13px;color:#cfe0c0;margin:6px 0 4px}
+  #stars{font-size:34px;letter-spacing:6px;color:#3c4a33;margin:4px 0}
+  #stars .on{color:#ffcf4a;text-shadow:0 2px 0 #8a5b00}
+  #stats{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:13px;color:#e9f3dc;display:flex;justify-content:center;gap:14px;margin-bottom:10px}
+  #maps{display:none;justify-content:center;gap:6px;margin:4px 0 10px;flex-wrap:nowrap}
+  #maps div{display:flex;flex-direction:column;align-items:center;font-size:10px;color:#ffcf4a;gap:2px}
+  #maps canvas{width:56px;border-radius:4px;border:1px solid rgba(255,255,255,.25)}
+  #cBtn{font-family:inherit;font-size:22px;color:#13200b;background:linear-gradient(180deg,#a6e36a,#6fb238);border:0;border-bottom:4px solid #3f7a1b;border-radius:10px;padding:12px 30px;min-width:220px;cursor:pointer;text-transform:uppercase;touch-action:none}
+  #card.fail #cBtn{background:linear-gradient(180deg,#ff9d7a,#e0533a);border-bottom-color:#8c2a17;color:#2a0b04}
+  #cBtn:active{transform:translateY(2px);border-bottom-width:2px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud" class="ui">
+  <div class="pill"><div id="mNum">MISSION 1/5</div><div id="mName">First Smash</div><div id="mGoal">Smash a bridge to the flag</div></div>
+  <div id="prog"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div id="mute" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="mWave" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path id="mX" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg></div>
+<div id="hint" class="ui"></div>
+<svg id="hand" class="ui" viewBox="0 0 64 64"><path d="M26 6c3 0 5 2 5 5v17l3-1c3-1 6 1 6 4l1 1c3-1 6 1 6 4 3-1 6 1 6 4v10c0 7-6 12-13 12H31c-4 0-7-2-9-5L12 42c-2-3 0-6 3-6 2 0 3 1 5 3l1 1V11c0-3 2-5 5-5z" fill="#fff" stroke="#13200b" stroke-width="3"/></svg>
+<div id="banner" class="ui"><b id="bNum">MISSION 1</b><span id="bName">First Smash</span></div>
+<div id="card"><div id="cTitle">Cleared</div><div id="cSub"></div><div id="stars"><span>★</span><span>★</span><span>★</span></div><div id="stats"></div><div id="maps"></div><button id="cBtn">Next</button></div>
+<!--GAME-->
+</body>
+</html>
