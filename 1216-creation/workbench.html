@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Period 15 · Playable Studio</title>
+<style>
+  :root{
+    --bg:#0f1a15; --panel:#14221c; --panel2:#182a22; --line:#24382e; --line2:#2e4639;
+    --ink:#e8efe6; --mute:#8fa597; --dim:#5f7568; --lime:#d9ef9a; --limeInk:#1d2a12;
+    --ok:#8fd49a; --doing:#f0c36b; --fix:#f0a45c; --drop:#e5735f;
+    --serif:"Iowan Old Style","Palatino","Songti SC","STSong",Georgia,serif;
+    --sans:-apple-system,"PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans)}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .app{display:grid;grid-template-columns:300px minmax(0,1fr) 420px;gap:20px;height:100vh;padding:20px}
+  .side{display:flex;flex-direction:column;min-height:0}
+  .brand{display:flex;gap:14px;align-items:center;padding:4px 6px 22px}
+  .logo{width:52px;height:52px;border-radius:14px;background:var(--lime);color:var(--limeInk);display:grid;place-items:center;font-size:24px}
+  .brand h1{margin:0;font:600 26px/1.05 var(--serif);letter-spacing:-.3px}
+  .brand small{display:block;margin-top:6px;font-size:10.5px;letter-spacing:3px;color:var(--mute)}
+  .ws{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:2.5px;color:var(--mute);padding:0 6px}
+  .ws b{border:1px solid var(--line2);border-radius:6px;padding:1px 7px;font-weight:500;letter-spacing:0}
+  .slogan{font:600 38px/1.28 var(--serif);margin:18px 6px 10px}
+  .sub{color:var(--dim);font-size:11.5px;letter-spacing:2px;margin:0 6px}
+  .sub2{color:var(--mute);font-size:13px;margin:4px 6px 18px}
+  .filters{display:flex;flex-direction:column;gap:2px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .filters button{display:flex;align-items:center;gap:12px;background:none;border:0;border-radius:10px;padding:11px 12px;text-align:left;color:var(--mute)}
+  .filters button span{flex:1}
+  .filters button.on{background:var(--panel2);color:var(--ink)}
+  .list{flex:1;overflow:auto;margin-top:12px;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+  .item{display:flex;gap:14px;align-items:center;width:100%;background:none;border:0;border-radius:14px;padding:10px;text-align:left;margin-bottom:4px}
+  .item:hover{background:#15251e}
+  .item.on{background:var(--panel2)}
+  .tile{width:50px;height:50px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:24px;box-shadow:inset 0 -6px 12px rgba(0,0,0,.18)}
+  .item .t{flex:1;min-width:0}
+  .item .t b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .t small{display:block;color:var(--mute);font-size:12px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--dim)}
+  .dot.ok{background:var(--ok)} .dot.doing{background:var(--doing)} .dot.fix{background:var(--fix)} .dot.drop{background:var(--drop)}
+  .sidefoot{border-top:1px solid var(--line);padding-top:12px;display:flex;gap:8px}
+  .pill{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 14px;font-size:12.5px}
+  .pill.lime{background:var(--lime);border-color:var(--lime);color:var(--limeInk);font-weight:600}
+  .center{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .stage{flex:1;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:24px;display:flex;flex-direction:column;padding:18px 22px}
+  .shead,.sfoot{display:flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:2.5px;color:var(--mute)}
+  .live{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime);flex:none}
+  .grow{flex:1}
+  .shead .cn{letter-spacing:0;color:var(--dim)}
+  .sz{display:flex;gap:4px}
+  .sz button{background:none;border:1px solid var(--line2);border-radius:8px;padding:5px 9px;font-size:11.5px;letter-spacing:0;color:var(--mute)}
+  .sz button.on{background:var(--panel2);color:var(--ink);border-color:#3c5a49}
+  .act{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:7px 13px;font-size:13px;letter-spacing:0;color:var(--ink);text-decoration:none;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+  .viewport{flex:1;min-height:0;position:relative}
+  .phone{position:absolute;left:50%;top:50%;transform-origin:50% 50%;background:#0a120e;border-radius:46px;padding:12px;box-shadow:0 0 0 2px #2a3f33,0 30px 80px rgba(0,0,0,.55)}
+  .phone iframe,.phone .empty{display:block;border:0;border-radius:36px;background:#000}
+  .phone .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mute);background:linear-gradient(160deg,#1b2c24,#101a15)}
+  .phone .empty .big{font-size:56px}
+  .sfoot{letter-spacing:1.5px;padding-top:6px}
+  .sfoot .ctl{letter-spacing:0}
+  .under{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:12px;padding:12px 4px 0}
+  .right{display:flex;flex-direction:column;gap:16px;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 24px}
+  .eyebrow{font-size:11px;letter-spacing:3px;color:var(--mute);margin-bottom:12px}
+  .feeling{font:600 30px/1.3 var(--serif);margin:0 0 12px}
+  .chain{color:var(--lime);opacity:.85;font-size:14.5px}
+  .tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);padding:0 2px}
+  .tabs button{background:none;border:0;padding:8px 0 12px;color:var(--mute);font-size:15px;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:var(--ink);border-color:var(--lime)}
+  .ph{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 0}
+  .ph b{font-size:15px}
+  .ph small{font-size:11px;letter-spacing:2px;color:var(--mute)}
+  .levels{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .lv{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel)}
+  .lv .n{font:500 15px var(--serif);color:var(--mute);width:22px}
+  .lv .b{flex:1}
+  .lv .b b{display:block;font-size:15px;font-weight:600;margin-bottom:3px}
+  .lv .b span{color:var(--mute);font-size:13px}
+  .lv.first{background:var(--lime);border-color:var(--lime);color:var(--limeInk)}
+  .lv.first .n,.lv.first .b span{color:#45562f}
+  .src{font-size:12px;color:var(--dim);margin:10px 2px 0}
+  .rv{display:flex;gap:8px}
+  .rv button{flex:1;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:11px 0;font-size:14px}
+  .rv button.ok.on{background:var(--ok);border-color:var(--ok);color:#10251a}
+  .rv button.fix.on{background:var(--fix);border-color:var(--fix);color:#2b1606}
+  .rv button.drop.on{background:var(--drop);border-color:var(--drop);color:#2b0d07}
+  textarea{width:100%;min-height:90px;resize:vertical;background:var(--bg);border:1px solid var(--line2);border-radius:12px;color:var(--ink);padding:10px 12px;font:inherit;margin-top:12px}
+  .tally{color:var(--mute);font-size:13px;margin-top:12px}
+  dl{margin:0;display:grid;grid-template-columns:64px 1fr;gap:10px 14px;font-size:13.5px}
+  dt{color:var(--mute)} dd{margin:0}
+  .prog{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .pg{font-size:12px;padding:3px 9px;border-radius:7px;border:1px solid var(--line2);color:var(--dim)}
+  .pg.done{color:var(--ok);border-color:#3b6b48} .pg.doing{color:var(--doing);border-color:#6b5a32}
+  details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  summary{cursor:pointer;color:var(--mute);font-size:13px;margin-bottom:10px}
+  .sound{display:flex;gap:14px}
+  .sound .ic{font-size:22px;opacity:.85}
+  .sound b{display:block;font-size:15px;margin-bottom:8px}
+  .sound p{margin:0 0 12px;color:var(--lime);opacity:.8;line-height:1.8}
+  .sound small{display:block;color:var(--dim);font-size:12px;padding-top:10px;border-top:1px solid var(--line)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--lime);color:var(--limeInk);padding:9px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+  .toast.show{opacity:1}
+  @media (max-width:1280px){.app{grid-template-columns:260px minmax(0,1fr) 360px}.slogan{font-size:30px}.feeling{font-size:24px}}
+  @media (max-width:980px){
+    .app{display:flex;flex-direction:column;height:auto;padding:14px;gap:14px}
+    .slogan,.sub,.sub2{display:none}
+    .list{display:flex;gap:6px;overflow-x:auto;margin-top:10px;flex:none}
+    .item{flex:none;width:auto;padding:8px 12px 8px 8px;margin:0}
+    .item .t small{display:none}
+    .filters{flex-direction:row;overflow-x:auto}
+    .filters button{flex:none}
+    .stage{height:80vh;flex:none;padding:14px}
+    .shead .cn{display:none}
+    .side,.center,.right{min-width:0;width:100%}
+    .shead{flex-wrap:wrap;row-gap:8px}
+    .shead .grow{flex-basis:100%;height:0}
+    .under{flex-direction:column;gap:4px}
+    .right{overflow:visible}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">✦</div><div><h1>Period 15</h1><small>PLAYABLE STUDIO</small></div></div>
+    <div class="ws">CREATOR WORKSPACE <b>10</b></div>
+    <div class="slogan">小动作。<br>大满足。</div>
+    <div class="sub">PLAY. FEEL. REPEAT.</div>
+    <div class="sub2">10 个互动世界，等你动手。</div>
+    <nav class="filters" id="filters"></nav>
+    <div class="list" id="list"></div>
+    <div class="sidefoot"><button class="pill lime" id="copy">复制审阅结果</button><button class="pill" id="reset">清空审阅</button></div>
+  </aside>
+  <main class="center">
+    <section class="stage">
+      <div class="shead">
+        <span class="live"></span>LIVE PLAYGROUND <span class="cn">移动端预览</span>
+        <span class="grow"></span>
+        <span class="sz" id="sz"><button data-sz="390x844">390×844</button><button data-sz="400x580">400×580</button></span>
+        <a class="act" id="newwin" target="_blank">↗ 新窗口</a>
+        <button class="act" id="reload">↻ 重置</button>
+      </div>
+      <div class="viewport" id="vp"><div class="phone" id="phone"></div></div>
+      <div class="sfoot"><span class="live"></span><span class="ctl" id="ctl"></span><span class="grow"></span><span id="lvcount"></span></div>
+    </section>
+    <div class="under"><span id="chainline"></span><span id="status"></span></div>
+  </main>
+  <aside class="right">
+    <div class="card"><div class="eyebrow">THE FEELING</div><p class="feeling" id="feeling"></p><div class="chain" id="chain"></div></div>
+    <div class="tabs" id="tabs"><button data-t="levels">关卡</button><button data-t="review">审阅</button><button data-t="check">验收</button></div>
+    <div id="pane"></div>
+    <div class="card sound"><div class="ic">🎧</div><div><b>每次操作，都有回应</b><p id="sounds"></p><small id="mats"></small></div></div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script src="works.js"></script>
+<script src="reports.js"></script>
+<script src="studio.js"></script>
+<script>
+(function(){
+  var REP = window.REPORTS || {}, ST = window.STUDIO || {};
+  WORKS.forEach(function(w){
+    var r = REP[w.no]; w.s = ST[w.no] || {};
+    if (r) { w.report = r.blurb ? r : null; if (r.play) w.play = r.play; w.progress = Object.assign({}, w.progress, r.progress || {}); }
+  });
+  var KEY = 'p15-review-v1', review = {};
+  try { review = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  var LABEL = { ok: '通过', fix: '要改', drop: '换掉' };
+  var state = { f: 'all', no: null, tab: 'levels', size: [390, 844] };
+  try { Object.assign(state, JSON.parse(localStorage.getItem('p15-ui') || '{}')); } catch (e) {}
+  if (/^#\d\d$/.test(location.hash)) state.no = location.hash.slice(1);
+  if (!WORKS.some(function(w){ return w.no === state.no; })) state.no = WORKS[0].no;
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(review)); localStorage.setItem('p15-ui', JSON.stringify(state)); } catch (e) {} }
+  function toast(m){ var t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); }
+  function cur(){ return WORKS.filter(function(w){ return w.no === state.no; })[0]; }
+  function visible(){ return WORKS.filter(function(w){ return state.f === 'all' || w.dir === state.f; }); }
+  function dotOf(w){ var r = review[w.no] && review[w.no].s; return r || (w.report ? 'ok' : (w.play ? 'doing' : '')); }
+  function stText(w){ var r = review[w.no] && review[w.no].s; return r ? LABEL[r] : (w.report ? '已完成' : (w.play ? '制作中' : '未开始')); }
+
+  function renderFilters(){
+    var n = function(f){ return WORKS.filter(function(w){ return f === 'all' || w.dir === f; }).length; };
+    $('filters').innerHTML = [['all', '▦', '全部作品'], ['复联', '◆', '复仇者联盟'], ['竞速', '◎', '竞速驾驶 3D']].map(function(x){
+      return '<button data-f="' + x[0] + '" class="' + (state.f === x[0] ? 'on' : '') + '">' + x[1] + '<span>' + x[2] + '</span>' + String(n(x[0])).padStart(2, '0') + '</button>';
+    }).join('');
+  }
+  function renderList(){
+    $('list').innerHTML = visible().map(function(w){
+      var t = w.s.tile || w.colors;
+      return '<button class="item' + (w.no === state.no ? ' on' : '') + '" data-no="' + w.no + '">' +
+        '<span class="tile" style="background:linear-gradient(145deg,' + t[0] + ',' + t[1] + ')">' + (w.s.icon || '•') + '</span>' +
+        '<span class="t"><b>' + esc(w.s.cn || w.title) + '</b><small>' + w.no + ' · ' + esc(w.title) + '</small></span>' +
+        '<span class="dot ' + dotOf(w) + '" title="' + stText(w) + '"></span></button>';
+    }).join('');
+    var ok = WORKS.filter(function(w){ return w.report; }).length;
+    $('status').textContent = '已完成 ' + ok + ' / ' + WORKS.length + ' · 英文内容 · 手机适配';
+  }
+  var frame = null;
+  function renderStage(force){
+    var w = cur(), ph = $('phone'), sz = state.size, want = w.play || '', key = want + '|' + sz.join('x');
+    if (force || !frame || frame.dataset.key !== key) {
+      ph.innerHTML = '';
+      if (want) { frame = document.createElement('iframe'); frame.setAttribute('allow', 'autoplay'); frame.src = want + '?t=' + Date.now(); }
+      else { frame = document.createElement('div'); frame.className = 'empty'; frame.innerHTML = '<div class="big">' + (w.s.icon || '•') + '</div><div>还没有可玩版本</div>'; }
+      frame.dataset.key = key; frame.style.width = sz[0] + 'px'; frame.style.height = sz[1] + 'px';
+      ph.appendChild(frame);
+    }
+    $('newwin').href = want || '#'; $('newwin').style.visibility = want ? 'visible' : 'hidden';
+    $('ctl').textContent = '实时 3D · ' + (w.s.controls || '') + ' · ' + stText(w);
+    $('lvcount').textContent = (w.dir === '复联' ? 'MISSIONS ' : 'TRACKS ') + ((w.s.levels || []).length || 5);
+    $('chainline').textContent = w.no + ' ' + (w.s.cn || '') + ' · ' + (w.s.chain || []).join(' · ');
+    Array.prototype.forEach.call($('sz').children, function(b){ b.classList.toggle('on', b.dataset.sz === sz.join('x')); });
+    fit();
+  }
+  function fit(){
+    var vp = $('vp'), sz = state.size;
+    var k = Math.min(1, (vp.clientHeight - 8) / (sz[1] + 24), (vp.clientWidth - 8) / (sz[0] + 24));
+    $('phone').style.transform = 'translate(-50%,-50%) scale(' + Math.max(0.2, k) + ')';
+  }
+  function dl(a){ return '<dl>' + a.filter(function(x){ return x[1]; }).map(function(x){ return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>'; }
+  function renderRight(){
+    var w = cur(), s = w.s, html = '';
+    $('feeling').textContent = s.feeling || w.pitch;
+    $('chain').textContent = (s.chain || []).join(' → ');
+    $('sounds').textContent = (s.sounds || []).join(' / ');
+    $('mats').textContent = (s.materials ? s.materials + ' · ' : '') + '默认有声 · 首次触摸激活 · 声音未试听';
+    Array.prototype.forEach.call($('tabs').children, function(b){ b.classList.toggle('on', b.dataset.t === state.tab); });
+    if (state.tab === 'levels') {
+      html = '<div class="ph"><b>' + (w.dir === '复联' ? '五关预览' : '赛道预览') + '</b><small>' + (s.levelsFrom === '实际' ? 'AS BUILT' : 'FROM DESIGN') + '</small></div><div class="levels">' +
+        (s.levels || []).map(function(l, i){
+          return '<div class="lv' + (i === 0 ? ' first' : '') + '"><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="b"><b>' + esc(l[0]) + '</b><span>' + esc(l[1]) + '</span></span><span>' + (i === 0 ? '▷' : '›') + '</span></div>';
+        }).join('') + '</div><div class="src">' + (s.levelsFrom === '实际' ? '按作品实际做出来的关卡填写。' : '作品还没交报告，先按设计卡写；交回后对照修改。') + '</div>';
+    } else if (state.tab === 'review') {
+      var r = review[w.no] || {}, n = { ok: 0, fix: 0, drop: 0 };
+      WORKS.forEach(function(x){ var v = review[x.no] && review[x.no].s; if (v) n[v]++; });
+      html = '<div class="card"><div class="eyebrow">YOUR CALL · ' + w.no + ' ' + esc(w.title) + '</div><div class="rv" id="rv">' +
+        ['ok', 'fix', 'drop'].map(function(k){ return '<button class="' + k + (r.s === k ? ' on' : '') + '" data-k="' + k + '">' + LABEL[k] + '</button>'; }).join('') +
+        '</div><textarea id="note" placeholder="备注：哪里要改、换成什么">' + esc(r.n || '') + '</textarea>' +
+        '<div class="tally">通过 ' + n.ok + ' · 要改 ' + n.fix + ' · 换掉 ' + n.drop + ' · 未审 ' + (WORKS.length - n.ok - n.fix - n.drop) + '</div></div>';
+    } else {
+      var prog = STAGES.map(function(x){ var v = (w.progress || {})[x[0]] || 'todo'; return '<span class="pg ' + v + '">' + x[1] + (v === 'done' ? ' ✓' : v === 'doing' ? ' …' : '') + '</span>'; }).join('');
+      var rep = w.report;
+      var rows = rep ? [['推荐语', rep.blurb], ['已实现', rep.done], ['已实测', rep.tested], ['未验证', rep.untested], ['已知问题', rep.issues]]
+                     : [['状态', (REP[w.no] && REP[w.no].done) || '还没交报告。']];
+      var design = [['一句话', w.pitch], ['独特之处', w.unique], ['选择', w.choice], ['美术', w.art], ['声音', w.sound], ['成果保留', w.result], ['风险', w.risk]];
+      html = '<div class="card"><div class="prog">' + prog + '</div>' + dl(rows) + '<details><summary>设计卡原文</summary>' + dl(design) + '</details></div>';
+    }
+    $('pane').innerHTML = html;
+  }
+  function renderAll(force){ renderFilters(); renderList(); renderStage(force); renderRight(); save(); }
+  function pick(no){ state.no = no; history.replaceState(null, '', '#' + no); renderAll(); }
+
+  $('filters').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    state.f = b.dataset.f;
+    var vis = visible(); if (!vis.some(function(w){ return w.no === state.no; })) state.no = vis[0].no;
+    renderAll();
+  });
+  $('list').addEventListener('click', function(e){ var b = e.target.closest('.item'); if (b) pick(b.dataset.no); });
+  $('sz').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; state.size = b.dataset.sz.split('x').map(Number); renderStage(true); save(); });
+  $('reload').addEventListener('click', function(){ renderStage(true); toast('已重新载入'); });
+  $('tabs').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; state.tab = b.dataset.t; renderRight(); save(); });
+  $('pane').addEventListener('click', function(e){
+    var b = e.target.closest('#rv button'); if (!b) return;
+    var r = review[state.no] || (review[state.no] = {});
+    r.s = r.s === b.dataset.k ? '' : b.dataset.k; save(); renderList(); renderRight();
+  });
+  $('pane').addEventListener('input', function(e){ if (e.target.id === 'note') { (review[state.no] || (review[state.no] = {})).n = e.target.value; save(); } });
+  $('copy').addEventListener('click', function(){
+    var text = '第十五期审阅\n' + WORKS.map(function(w){ var r = review[w.no] || {}; return w.no + ' ' + w.title + '：' + (r.s ? LABEL[r.s] : '未审') + (r.n ? ' — ' + r.n.trim() : ''); }).join('\n');
+    var done = function(){ toast('已复制，粘贴发给我即可'); };
+    var fb = function(){ var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { prompt('复制下面的内容：', text); } ta.remove(); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fb); else fb();
+  });
+  $('reset').addEventListener('click', function(){ if (confirm('清空全部审阅标记和备注？')) { review = {}; save(); renderAll(); } });
+  addEventListener('resize', fit);
+  addEventListener('keydown', function(e){
+    if (e.target.tagName === 'TEXTAREA' || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    var vis = visible(), i = vis.findIndex(function(w){ return w.no === state.no; });
+    e.preventDefault(); pick(vis[(i + (e.key === 'ArrowDown' ? 1 : vis.length - 1)) % vis.length].no);
+  });
+  renderAll(true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Hairpin Drift</title>
+<style>
+  :root{--g:#1b4332;--o:#f77f00;--y:#fcbf49;--ink:#0f2a1f;--cream:#fff6e6;
+    --f:"Avenir Next Condensed","Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif}
+  html,body{margin:0;height:100%;overflow:hidden;background:#e9c9a0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:var(--f)}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  .ui{position:fixed;pointer-events:none;color:var(--cream)}
+  /* HUD: top-left plate (top-right 144x64 stays empty) */
+  #hud{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:5px;max-width:calc(100vw - 170px)}
+  .plate{background:var(--g);border:2px solid var(--y);border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.25);padding:5px 10px 6px}
+  #trk{font-weight:800;font-size:12px;letter-spacing:.12em;color:var(--y);text-transform:uppercase;white-space:nowrap}
+  #trk b{color:var(--cream);letter-spacing:.04em}
+  #time{font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  #prog{height:5px;border-radius:3px;background:rgba(255,246,230,.25);margin-top:6px;position:relative}
+  #prog i{display:block;height:100%;width:0;background:var(--y);border-radius:3px}
+  #prog u{position:absolute;top:-3px;width:9px;height:9px;margin-left:-5px;border-radius:50%;border:1.5px solid #0f2a1f;left:0}
+  #prog u.me{width:11px;height:11px;top:-4px;margin-left:-6px;background:#f77f00;border-color:#fff6e6;z-index:2}
+  #row1{display:flex;align-items:flex-end;gap:10px}
+  #pos{font-weight:900;font-size:34px;line-height:.9;color:var(--y);font-variant-numeric:tabular-nums}
+  #pos small{font-size:15px;color:var(--cream)}
+  #pos em{display:block;font-style:normal;font-size:10px;letter-spacing:.18em;color:var(--cream);opacity:.8}
+  #goal{display:flex;gap:8px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+  #goal span{background:rgba(15,42,31,.78);border-radius:7px;padding:3px 7px;white-space:nowrap}
+  #goal span.off{opacity:.4;text-decoration:line-through}
+  #goal em{font-style:normal;color:var(--y)}
+  /* bottom: speed + drift charge */
+  #dash{left:calc(50% - 20px);bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:flex-end;gap:10px}
+  #spd{font-weight:800;font-size:34px;line-height:.9;text-align:right;min-width:62px;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  #spd small{display:block;font-size:11px;letter-spacing:.14em;color:var(--y)}
+  #meter{display:flex;flex-direction:column;gap:3px}
+  #meter .lab{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--y);text-shadow:0 1px 0 rgba(0,0,0,.4)}
+  #segs{display:flex;gap:4px}
+  #segs i{width:26px;height:12px;border-radius:4px;background:rgba(15,42,31,.65);border:1.5px solid rgba(255,246,230,.55);position:relative;overflow:hidden}
+  #segs i b{position:absolute;inset:0;width:0;background:currentColor}
+  #segs i:nth-child(1){color:#4cc3ff}#segs i:nth-child(2){color:var(--o)}#segs i:nth-child(3){color:var(--y)}
+  #segs i.full{border-color:currentColor;box-shadow:0 0 8px currentColor}
+  /* mute: bottom-left */
+  #mute{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:44px;height:44px;border-radius:12px;border:2px solid var(--y);background:var(--g);color:var(--cream);display:grid;place-items:center;pointer-events:auto;cursor:pointer;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+  #mute svg{width:24px;height:24px}
+  #mute.on{background:#5a3a2a}
+  #mute .x{display:none}#mute.on .x{display:inline}#mute.on .w{display:none}
+  /* boost button: bottom-right */
+  #boost{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%;border:0;padding:0;pointer-events:auto;cursor:pointer;touch-action:none;
+    background:conic-gradient(var(--y) calc(var(--f,0)*1turn),rgba(15,42,31,.55) 0);box-shadow:0 4px 0 rgba(0,0,0,.3);display:grid;place-items:center;font-family:var(--f)}
+  #boost .in{width:70px;height:70px;border-radius:50%;background:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--cream);font-weight:900;font-size:14px;letter-spacing:.1em}
+  #boost svg{width:30px;height:30px;margin-bottom:1px}
+  #boost.ready .in{background:var(--o);animation:rdy .9s infinite alternate}
+  #boost.full{box-shadow:0 0 18px var(--y),0 4px 0 rgba(0,0,0,.3)}
+  #boost.dim{opacity:.6}
+  @keyframes rdy{from{transform:scale(1)}to{transform:scale(1.06)}}
+  /* hint */
+  #hint{left:50%;bottom:22%;transform:translateX(-50%);text-align:center;transition:opacity .35s}
+  #hint .t{font-weight:800;font-size:22px;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 12px rgba(0,0,0,.35);white-space:nowrap}
+  #hint .s{font-weight:700;font-size:13px;color:var(--y);text-shadow:0 1px 0 rgba(0,0,0,.5);margin-top:2px;white-space:nowrap}
+  #hand{width:46px;height:46px;margin:0 auto 4px;position:relative}
+  #hand::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:3px solid var(--y);animation:ring 1.3s infinite}
+  #hand svg{position:absolute;left:12px;top:8px;width:30px;height:36px;animation:press 1.3s infinite}
+  @keyframes ring{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.3);opacity:0}}
+  @keyframes press{0%,100%{transform:translateY(0)}40%{transform:translateY(5px)}}
+  .hide{opacity:0!important}
+  /* banner */
+  #banner{left:50%;top:25%;transform:translateX(-50%);text-align:center;transition:opacity .4s;width:min(92vw,520px)}
+  #banner .n{display:inline-block;background:var(--g);border:2px solid var(--y);border-radius:12px;padding:6px 16px;font-weight:800;font-size:24px;letter-spacing:.06em;text-transform:uppercase}
+  #banner .n small{display:block;font-size:12px;letter-spacing:.2em;color:var(--y)}
+  #banner .tip{margin-top:8px;font-weight:800;font-size:15px;text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 10px rgba(0,0,0,.4)}
+  #go{left:50%;top:40%;transform:translate(-50%,-50%);font-weight:900;font-size:64px;color:var(--y);text-shadow:0 4px 0 var(--g),0 0 18px rgba(0,0,0,.4);transition:opacity .3s}
+  #pop{left:50%;top:44%;transform:translate(-50%,-50%);font-weight:900;font-size:30px;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.45);opacity:0;white-space:nowrap}
+  #pop.go{animation:pop .9s ease-out}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+  /* cards */
+  #card{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,42,31,.35);pointer-events:auto}
+  #card.show{display:flex}
+  .box{width:min(88vw,400px);max-height:92vh;overflow:hidden;background:var(--cream);color:var(--ink);border-radius:18px;border:3px solid var(--g);box-shadow:0 10px 0 rgba(15,42,31,.35);text-align:center;padding:14px 16px 16px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center}
+  .box h1{margin:0;font-size:30px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--g)}
+  .box h1.bad{color:#b23a0a}
+  .box .sub{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8a5a1a;margin-top:2px}
+  .box .big{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.05;margin-top:4px}
+  .stars{display:flex;gap:6px;justify-content:center;margin:4px 0}
+  .stars svg{width:38px;height:38px}
+  .stars svg.on path{fill:var(--y);stroke:var(--o)}
+  .stars svg path{fill:#e6dccb;stroke:#c9b99f;stroke-width:2}
+  .stars svg.on{animation:st .4s backwards}
+  @keyframes st{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+  #trail{width:100%;max-width:300px;aspect-ratio:1.5;border-radius:12px;background:#1b4332;margin:6px 0}
+  .legend{font-size:11px;font-weight:700;letter-spacing:.1em;color:#6b5a44;text-transform:uppercase}
+  .legend b{color:var(--o)}
+  .rows{width:100%;font-size:15px;font-weight:800;margin:6px 0;font-variant-numeric:tabular-nums}
+  .rows div{display:flex;justify-content:space-between;padding:3px 4px;border-bottom:1px dashed #d8c8ad}
+  .rows div span:last-child{color:var(--o)}
+  .btn{margin-top:10px;width:100%;max-width:300px;height:58px;border:0;border-radius:14px;background:var(--o);color:#fff;font-family:var(--f);font-size:24px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 5px 0 #a34f00;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a34f00}
+  .btn svg{width:24px;height:24px}
+  @media (max-height:640px){ #boost{width:74px;height:74px} #boost .in{width:60px;height:60px;font-size:12px} #boost svg{width:24px;height:24px} .box{padding:10px 14px 12px} .box h1{font-size:24px} .box .big{font-size:32px} #trail{max-width:220px} .stars svg{width:30px;height:30px} .btn{height:50px;font-size:21px;margin-top:6px} #banner{top:20%} #hint{bottom:19%} .rows{font-size:13px} }
+  @media (min-aspect-ratio:1/1){ #hint{bottom:18%} #banner{top:22%} }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<canvas id="lines"></canvas>
+<div id="hud" class="ui">
+  <div class="plate">
+    <div id="trk">Track 1/5 · <b>First Bend</b></div>
+    <div id="row1"><div id="pos">1<small>/4</small><em>POS</em></div><div id="time">0:00.0</div></div>
+    <div id="prog"><i></i><u></u><u></u><u></u><u class="me"></u></div>
+  </div>
+</div>
+<div id="dash" class="ui">
+  <div id="spd">0<small>KM/H</small></div>
+  <div id="meter"><div class="lab">DRIFT</div><div id="segs"><i><b></b></i><i><b></b></i><i><b></b></i></div></div>
+</div>
+<div id="banner" class="ui hide"><div class="n"><small>Track 1 of 5</small><span>First Bend</span></div><div class="tip">Hold to drift</div></div>
+<div id="go" class="ui hide">GO</div>
+<div id="pop" class="ui"></div>
+<div id="hint" class="ui hide">
+  <div id="hand"><svg viewBox="0 0 30 36"><path d="M11 3a3 3 0 0 1 6 0v12l7 1.6a4 4 0 0 1 3 4.6L25.6 30a5 5 0 0 1-5 4H13a5 5 0 0 1-4-2L2.6 23.5a2.6 2.6 0 0 1 3.8-3.5L11 23Z" fill="#fff6e6" stroke="#1b4332" stroke-width="2"/></svg></div>
+  <div class="t">Hold to drift</div><div class="s">Drag to tighten · release to boost</div>
+</div>
+<button id="boost" aria-label="Boost"><div class="in"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-2 8 10-13h-6z"/></svg>BOOST</div></button>
+<button id="mute" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<div id="card"><div class="box" id="box"></div></div>
+<!--GAME-->
+</body>
+</html>

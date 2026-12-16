@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Desk GP</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#2a211b;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:"Avenir Next","Trebuchet MS",system-ui,sans-serif;color:#fff}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #speed{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  .ui{pointer-events:none}
+  /* HUD 左上；右上 144x64 留空 */
+  #hud{position:fixed;left:12px;top:12px;max-width:calc(100% - 168px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
+  #pill{display:inline-flex;align-items:center;gap:7px;background:rgba(28,22,18,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:5px 12px 5px 6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;align-self:flex-start;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  #lvlNo{background:#f2c230;color:#2a1d10;border-radius:999px;padding:2px 7px;font-size:11px}
+  #row{display:flex;align-items:flex-end;gap:10px;text-shadow:0 2px 6px rgba(0,0,0,.55)}
+  #pos{font-size:42px;font-weight:900;line-height:.9;font-style:italic;letter-spacing:-.02em}
+  #pos small{font-size:17px;opacity:.75;font-style:normal;margin-left:1px}
+  #pos.pop{animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.35);color:#ffe27a}100%{transform:scale(1)}}
+  #meta{display:flex;flex-direction:column;font-size:12px;font-weight:700;letter-spacing:.05em;padding-bottom:3px;gap:1px}
+  #time{font-variant-numeric:tabular-nums;opacity:.85}
+  /* 静音：左下 */
+  #mute{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:0;background:rgba(28,22,18,.6);display:grid;place-items:center;padding:0;cursor:pointer;z-index:5}
+  #mute svg{width:22px;height:22px}
+  #mute.off{background:rgba(120,40,30,.7)}
+  #count{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:96px;font-weight:900;font-style:italic;opacity:0;text-shadow:0 6px 24px rgba(0,0,0,.5);transition:opacity .2s}
+  #count.on{opacity:1;animation:cnt .7s ease}
+  #count.go{color:#ffe27a}
+  @keyframes cnt{0%{transform:scale(1.8);opacity:0}30%{transform:scale(1);opacity:1}}
+  #toast{position:fixed;left:50%;top:21%;transform:translate(-50%,-8px);background:rgba(28,22,18,.72);border-radius:12px;padding:8px 14px;font-size:15px;font-weight:700;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  #hint{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .4s}
+  #hint.on{opacity:1}
+  #hint .b{background:rgba(28,22,18,.72);border-radius:14px;padding:8px 16px;font-size:17px;font-weight:800;letter-spacing:.02em}
+  #hint .hand{width:46px;height:46px;margin:10px auto 0;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 8px rgba(255,255,255,.25);animation:sw 1.6s ease-in-out infinite}
+  @keyframes sw{0%,100%{transform:translateX(-46px)}50%{transform:translateX(46px)}}
+  #ring{position:fixed;width:120px;height:44px;margin:-22px 0 0 -60px;border-radius:22px;border:2px solid rgba(255,255,255,.4);display:none;pointer-events:none}
+  #knob{position:absolute;left:39px;top:-1px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.55)}
+  #fade{position:fixed;inset:0;background:#1e1712;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9}
+  #fade.on{opacity:1}
+  /* 结果层 */
+  #res{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 16px calc(76px + env(safe-area-inset-bottom));opacity:0;pointer-events:none;transition:opacity .35s;background:linear-gradient(to bottom,rgba(20,15,12,0) 30%,rgba(20,15,12,.82) 62%);z-index:6}
+  #res.on{opacity:1;pointer-events:auto}
+  #res h1{margin:0;font-size:38px;font-weight:900;font-style:italic;text-align:center;text-shadow:0 3px 14px rgba(0,0,0,.5);line-height:1.05}
+  #res.lose h1{color:#ffb4a0}
+  #resSub{font-size:14px;font-weight:700;opacity:.85;margin:4px 0 2px;text-align:center}
+  #resStars{font-size:30px;letter-spacing:4px;color:#ffd23f;text-shadow:0 2px 8px rgba(0,0,0,.4);min-height:4px}
+  #resStars i{font-style:normal}#resStars i.off{color:rgba(255,255,255,.22)}
+  #resBody{display:flex;gap:12px;align-items:center;margin:8px 0 12px;max-width:560px;width:100%;justify-content:center}
+  #resList{list-style:none;margin:0;padding:0;font-size:13px;font-weight:700;min-width:150px}
+  #resList li{display:flex;align-items:center;gap:6px;padding:3px 0;opacity:.85}
+  #resList li.me{opacity:1;color:#ffe27a}
+  #resList b{width:14px}#resList em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;opacity:.8;padding-left:8px}
+  .chip{width:12px;height:12px;border-radius:3px;display:inline-block;box-shadow:0 0 0 1.5px rgba(255,255,255,.6)}
+  .chip.big{width:22px;height:22px;border-radius:6px}
+  #resMaps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  #resMaps figure{margin:0;text-align:center}
+  #resMaps canvas{width:calc(150px * var(--sc));height:calc(120px * var(--sc));border-radius:10px;display:block}
+  #resMaps figcaption{font-size:10px;font-weight:700;opacity:.8;margin-top:2px}
+  #res.final #resBody{flex-direction:column}
+  .podium{display:flex;align-items:flex-end;gap:8px;justify-content:center}
+  .step{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;width:76px}
+  .step i{font-style:normal;opacity:.75;font-size:11px}
+  .blk{width:100%;background:linear-gradient(#f4e2b8,#c9a46a);color:#4a3418;font-weight:900;font-size:22px;display:grid;place-items:center;border-radius:6px 6px 0 0}
+  .s1 .blk{height:62px}.s2 .blk{height:44px}.s3 .blk{height:32px}
+  #go{border:0;border-radius:999px;background:linear-gradient(#ffd84a,#f2a91c);color:#2a1a08;font-family:inherit;font-weight:900;font-size:22px;line-height:1;padding:18px 0;width:min(320px,82vw);box-shadow:0 6px 0 #b8740e,0 10px 24px rgba(0,0,0,.4);cursor:pointer;letter-spacing:.02em}
+  #go:active{transform:translateY(3px);box-shadow:0 3px 0 #b8740e}
+  #res.lose #go{background:linear-gradient(#ff9a7a,#e8553a);box-shadow:0 6px 0 #a3321e,0 10px 24px rgba(0,0,0,.4);color:#fff}
+  @media (max-height:640px){#res h1{font-size:30px}#resStars{font-size:24px}#pos{font-size:34px}#res.final #resMaps canvas{width:calc(120px * var(--sc));height:calc(96px * var(--sc))}#count{font-size:76px}}
+  @media (min-aspect-ratio:1/1){#res{background:linear-gradient(to right,rgba(20,15,12,0) 40%,rgba(20,15,12,.82) 62%);align-items:flex-end;justify-content:center;padding-right:6vw}#res>*{width:min(520px,44vw)}#res h1,#resSub,#resStars{text-align:center}#resStars{text-align:center}#res>#go{align-self:flex-end;width:min(320px,36vw);margin-right:calc((min(520px,44vw) - min(320px,36vw)) / 2)}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<canvas id="speed"></canvas>
+<div id="hud">
+  <div id="pill"><span id="lvlNo">1/5</span><span id="lvlName">Study Desk</span></div>
+  <div id="row"><div id="pos">P4<small>/4</small></div><div id="meta"><span id="lap">LAP 1/2</span><span id="time">0:00.0</span></div></div>
+</div>
+<div id="count" class="ui"></div>
+<div id="toast" class="ui"></div>
+<div id="hint" class="ui"><div class="b">Drag left / right to steer</div><div class="hand"></div></div>
+<div id="ring"><div id="knob"></div></div>
+<button id="mute" aria-label="Mute"></button>
+<div id="res" class="ui">
+  <h1 id="resTitle"></h1>
+  <div id="resSub"></div>
+  <div id="resStars"></div>
+  <div id="resBody"><div id="resMaps"></div><ul id="resList"></ul></div>
+  <button id="go" data-act="next"><span id="goTxt">Next Track</span></button>
+</div>
+<div id="fade"></div>
+<!--GAME-->
+</body>
+</html>
