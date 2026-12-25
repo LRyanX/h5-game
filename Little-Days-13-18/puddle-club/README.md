@@ -1,0 +1,1 @@
+Puddle Club is a cozy 3D Little Days game. Tap and drag to wash, feed and play with six pets. Discover stories in the album. Tap the speaker to mute.

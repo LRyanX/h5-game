@@ -1,0 +1,1 @@
+Sunday House is a cozy 3D Little Days game. Tap and drag to unpack a dollhouse and invite friends. Discover stories in the album. Tap the speaker to mute.

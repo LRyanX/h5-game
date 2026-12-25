@@ -1,0 +1,1 @@
+Butter & Co. is a cozy 3D Little Days game. Tap and drag to decorate and serve layered cakes. Discover stories in the album. Tap the speaker to mute.

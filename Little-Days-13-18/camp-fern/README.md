@@ -1,0 +1,1 @@
+Camp Fern is a cozy 3D Little Days game. Tap and drag to set up a forest camper and travel. Discover stories in the album. Tap the speaker to mute.

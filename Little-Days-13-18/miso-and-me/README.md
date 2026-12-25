@@ -1,0 +1,1 @@
+Miso & Me is a cozy 3D Little Days game. Tap and drag to raise and walk Miso the puppy. Discover stories in the album. Tap the speaker to mute.
